@@ -2,21 +2,26 @@ pipeline {
     agent any
 
     stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
         stage('Build') {
             steps {
                 echo 'Building Food Delivery Application'
             }
         }
 
-        stage('Test') {
+        stage('Deploy') {
             steps {
-                echo 'Testing Food Delivery Application'
-            }
-        }
+                bat '''
+                if not exist "C:\\Jenkins\\staging\\Food-Delivery-App" mkdir "C:\\Jenkins\\staging\\Food-Delivery-App"
 
-        stage('Deploy to Staging') {
-            steps {
-                echo 'Deploying Food Delivery Application to Staging'
+                copy /Y "index.html" "C:\\Jenkins\\staging\\Food-Delivery-App\\index.html"
+                '''
             }
         }
     }
@@ -24,6 +29,9 @@ pipeline {
     post {
         success {
             echo 'Deployment Successful!'
+        }
+        failure {
+            echo 'Deployment Failed!'
         }
     }
 }
